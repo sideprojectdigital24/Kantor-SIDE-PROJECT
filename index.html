@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Carlo AI Studio — Virtual Office</title>
+<style>
+:root{--ink:#152735;--panel:#172936;--panel2:#203746;--muted:#9db1bd;--mint:#58d6a4;--blue:#68c2ff;--gold:#f4bd72;--purple:#c4a2ff}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#d9e8e5;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;color:#f4f8fa}
+#app{width:100%;height:100%;display:grid;grid-template-columns:minmax(0,1fr) 340px}
+#scene{position:relative;min-width:0;min-height:0;background:linear-gradient(#b8d7e7,#e7e2d5)}
+canvas{display:block;width:100%;height:100%;outline:none}
+.topbar{position:absolute;z-index:2;top:16px;left:18px;right:18px;display:flex;align-items:flex-start;justify-content:space-between;gap:10px;pointer-events:none}
+.brand,.hint,.online{background:#142b39eF;border:1px solid #ffffff25;border-radius:14px;padding:10px 14px;box-shadow:0 8px 24px #10202a24;backdrop-filter:blur(12px)}
+.brand b{font-size:14px;letter-spacing:.08em}.brand small{display:block;color:#bdd0d8;font-size:10px;margin-top:2px;letter-spacing:.12em}.hint{font-size:11px;color:#e3eef2}.online{font-size:11px;color:#7ce2b5}
+#panel{background:linear-gradient(160deg,#172936,#101e29);border-left:1px solid #344b58;padding:20px 18px;overflow:auto;min-height:0}
+.eyebrow{font-size:10px;letter-spacing:.18em;color:var(--mint);font-weight:800}.head{display:flex;align-items:center;justify-content:space-between;margin:5px 0 16px}.head h1{font-size:22px;margin:3px 0}.sub{font-size:11px;color:var(--muted)}.live{font-size:10px;border:1px solid #287653;color:#7ee4b5;padding:5px 8px;border-radius:30px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.stat{background:#203542;border:1px solid #344b58;border-radius:13px;padding:10px}.stat b{display:block;font-size:22px}.stat span{font-size:10px;color:#a9bdc6}
+.section{display:flex;justify-content:space-between;align-items:center;margin:19px 0 9px;font-size:11px;font-weight:800;letter-spacing:.1em}.pill{font-size:9px;color:#bdd0d8;border:1px solid #49616d;border-radius:20px;padding:4px 7px}
+.agent{background:#203542;border:1px solid #344b58;border-radius:13px;padding:10px;margin:8px 0;cursor:pointer;transition:.16s}.agent:hover,.agent.selected{border-color:#60d6a5;background:#263f4b}.agenttop{display:flex;align-items:center;gap:9px}.avatar{width:39px;height:39px;display:grid;place-items:center;background:#34505e;border-radius:12px;font-size:21px}.name{font-size:12px;font-weight:800}.role{font-size:10px;color:#a9bdc6;margin-top:2px}.status{margin-left:auto;border-radius:30px;padding:4px 7px;font-size:9px;color:#72e0b0;background:#183f39}.status.thinking{color:#81caff;background:#1d3d55}.status.rest{color:#d3b8ff;background:#392e50}.status.limit{color:#ffd18a;background:#4c3a24}.status.report{color:#f4c783;background:#493b28}
+.task{font-size:10px;color:#c0d0d6;margin:8px 0}.bar{height:5px;background:#3b505b;border-radius:9px;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,#4fc99a,#8be0ba);border-radius:9px}
+.detail,.activity{background:#1c303d;border:1px solid #344b58;border-radius:13px;padding:12px;margin-top:13px}.detail h3{font-size:13px;margin:0 0 8px}.detail p{font-size:10px;color:#b3c4cb;margin:5px 0}.actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}.actions button{border:1px solid #4a6470;background:#2b4350;color:#eef6f8;border-radius:8px;padding:7px 8px;font-size:9px;cursor:pointer}.actions button:hover{border-color:var(--mint)}
+.activity h3{font-size:11px;margin:0 0 8px}.event{font-size:10px;color:#c4d2d8;margin:7px 0}.dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:7px;background:var(--mint)}.foot{font-size:9px;line-height:1.5;color:#8199a5;margin-top:13px}
+@media(max-width:800px){#app{grid-template-columns:1fr;grid-template-rows:58vh 42vh}.topbar{top:9px;left:9px;right:9px}.hint{display:none}#panel{padding:12px 13px;border-left:0;border-top:1px solid #344b58}.head{margin:2px 0 9px}.head h1{font-size:18px}.stats{gap:5px}.stat{padding:7px}.stat b{font-size:18px}.section{margin:11px 0 5px}.agent{display:inline-block;vertical-align:top;width:calc(50% - 5px);margin:4px 2px;padding:8px}.avatar{width:31px;height:31px;font-size:17px}.detail,.activity{margin-top:7px;padding:9px}}
+</style>
+</head>
+<body>
+<div id="app">
+<main id="scene">
+ <div class="topbar">
+  <div class="brand"><b>◈ CARLO AI STUDIO</b><small>BUILD · AUTOMATE · GROW</small></div>
+  <div class="hint">Drag: putar kamera &nbsp;·&nbsp; Scroll: zoom &nbsp;·&nbsp; Klik karakter: detail</div>
+  <div class="online">● OFFICE ONLINE</div>
+ </div>
+</main>
+<aside id="panel">
+ <div class="eyebrow">WORKSPACE / HQ</div>
+ <div class="head"><div><h1>Office Monitor</h1><div class="sub">Pantau aktivitas tim AI</div></div><div class="live">● LIVE DEMO</div></div>
+ <div class="stats"><div class="stat"><b id="working">2</b><span>Bekerja</span></div><div class="stat"><b id="thinking">1</b><span>Berpikir</span></div><div class="stat"><b id="idle">1</b><span>Istirahat</span></div></div>
+ <div class="section">AI EMPLOYEES <span class="pill">4 AGENTS</span></div>
+ <div id="agents"></div>
+ <div class="detail" id="detail"><h3>👋 Selamat datang di Carlo AI Studio</h3><p>Pilih karakter di kantor atau daftar karyawan untuk melihat aktivitasnya.</p></div>
+ <div class="activity"><h3>◷ AKTIVITAS TERBARU</h3><div id="events"><div class="event"><i class="dot"></i>Carlo · Meninjau rencana kerja</div><div class="event"><i class="dot" style="background:#68c2ff"></i>Marketing AI · Menyusun ide konten</div><div class="event"><i class="dot" style="background:#c4a2ff"></i>Developer AI · Istirahat sejenak</div></div></div>
+ <div class="foot">Prototype 3D lokal. Status dan progress saat ini adalah simulasi, belum tersambung ke Notion atau AI sungguhan.</div>
+</aside>
+</div>
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+const root=document.querySelector('#scene');
+const scene=new THREE.Scene();scene.background=new THREE.Color('#b9d7e7');scene.fog=new THREE.Fog('#b9d7e7',22,48);
+const camera=new THREE.PerspectiveCamera(42,1,.1,100);camera.position.set(13,12,16);
+const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;root.appendChild(renderer.domElement);
+const controls=new OrbitControls(camera,renderer.domElement);controls.target.set(0,1,0);controls.enableDamping=true;controls.maxPolarAngle=Math.PI*.47;controls.minDistance=8;controls.maxDistance=28;
+scene.add(new THREE.HemisphereLight(0xffffff,0x87958c,2.1));
+const sun=new THREE.DirectionalLight(0xfff3dc,2.5);sun.position.set(-7,15,9);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);scene.add(sun);
+const mat=(c,r=.8)=>new THREE.MeshStandardMaterial({color:c,roughness:r});
+const M={floor:mat('#e8dfce'),wall:mat('#f5eee2'),wood:mat('#bd8155'),woodL:mat('#dda978'),dark:mat('#344b59'),metal:mat('#9caeb0'),green:mat('#75a77d'),glass:new THREE.MeshStandardMaterial({color:'#a9d9e8',roughness:.16,transparent:true,opacity:.43}),white:mat('#fff9ed'),navy:mat('#263e50'),sofa:mat('#d7b9aa'),gold:mat('#e9b86e')};
+function box(w,h,d,m,x,y,z,parent=scene){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
+function cylinder(rt,rb,h,m,x,y,z,parent=scene,n=8){const o=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,n),m);o.position.set(x,y,z);o.castShadow=true;parent.add(o);return o}
+function plant(x,z,s=1){const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);cylinder(.27*s,.22*s,.42*s,M.woodL,0,.21*s,0,g,7);for(let i=0;i<7;i++){const leaf=new THREE.Mesh(new THREE.ConeGeometry(.13*s,.85*s,5),M.green);leaf.position.set(Math.sin(i*1.1)*.2*s,.78*s,Math.cos(i*1.1)*.2*s);leaf.rotation.z=(i-3)*.12;g.add(leaf)}}
+function chair(x,z,rot=0){const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=rot;scene.add(g);box(.62,.14,.62,M.navy,0,.55,0,g);box(.62,.72,.13,M.navy,0,.95,.27,g);for(const dx of [-.23,.23])box(.07,.48,.07,M.dark,dx,.25,-.2,g)}
+// Main platform and walls
+box(18,.38,14,M.floor,0,-.2,0);box(17.7,.06,13.7,mat('#d8d0c0'),0,.02,0);
+box(18,3.5,.2,M.wall,0,1.72,-6.9);box(.2,3.5,14,M.wall,-8.9,1.72,0);box(.2,3.5,14,M.wall,8.9,1.72,0);
+// rear and left glass windows with mullions
+for(let x=-7.2;x<=7.3;x+=2.4){box(2.12,2.05,.08,M.glass,x,1.95,-6.78);box(.07,2.15,.12,M.white,x-1.08,1.95,-6.7);box(.07,2.15,.12,M.white,x+1.08,1.95,-6.7);box(2.2,.08,.12,M.white,x,1.95,-6.7)}
+// city skyline behind rear windows
+for(let i=0;i<13;i++){let h=1.2+(i%5)*.48;let b=box(.65,h,.22,mat(i%2?'#849eae':'#91a9b3'),-7.5+i*1.25,h/2+.3,-7.3);b.castShadow=false}
+// floor rug
+cylinder(3.2,3.2,.06,mat('#b9b2a5'),-1.1,.06,2.1,scene,32);
+// reception counter and robot
+box(2.8,1,.95,M.wood,-6.35,.55,3.9);box(2.9,.13,1.02,M.woodL,-6.35,1.1,3.9);box(1.2,.04,.04,M.gold,-6.35,.78,3.42);
+const bot=new THREE.Group();bot.position.set(-6.3,0,3.15);scene.add(bot);cylinder(.36,.3,.58,M.white,0,1.25,0,bot,8);const face=box(.43,.27,.035,M.navy,0,1.3,.3,bot);for(let x of [-.12,.12])cylinder(.045,.045,.03,mat('#64d7ff'),x,1.32,.33,bot,8);box(.18,.07,.08,M.metal,0,.92,0,bot);
+// Logo panel
+box(3.1,2.05,.16,M.navy,0,2.0,-6.65);box(2.65,.06,.05,M.gold,0,1.12,-6.53); 
+// logo icon simple bot head
+box(.65,.52,.12,M.white,0,2.15,-6.52);box(.12,.12,.05,mat('#55b9d5'),-.17,2.2,-6.43);box(.12,.12,.05,mat('#55b9d5'),.17,2.2,-6.43);
+function textSprite(text,color='#ffffff',size=48){const c=document.createElement('canvas');c.width=512;c.height=128;const ctx=c.getContext('2d');ctx.fillStyle=color;ctx.font='bold 46px Arial';ctx.textAlign='center';ctx.fillText(text,256,78);const tex=new THREE.CanvasTexture(c);const m=new THREE.MeshBasicMaterial({map:tex,transparent:true,depthWrite:false});const mesh=new THREE.Mesh(new THREE.PlaneGeometry(2.8,.7),m);return mesh}
+const logoText=textSprite('CARLO AI STUDIO');logoText.position.set(0,1.55,-6.5);scene.add(logoText);
+// Meeting room on left: glass partition and table
+box(.08,2.4,4.4,M.glass,-4.2,1.2,-2.8);box(4.4,2.4,.08,M.glass,-6.4,1.2,-.6);box(2.5,.16,1.35,M.woodL,-6.35,.85,-2.55);for(let x of [-7.25,-5.45])for(let z of [-2.95,-2.15])box(.12,.8,.12,M.dark,x,.4,z);
+for(let p of [[-6.3,-3.65,0],[-6.3,-1.45,Math.PI],[ -7.55,-2.55,Math.PI/2],[-5.05,-2.55,-Math.PI/2]])chair(p[0],p[1],p[2]);
+// Lounge
+box(2.7,.55,.85,M.sofa,-1.3,.45,4.25);box(2.7,.8,.22,M.sofa,-1.3,.78,4.63);box(.18,.6,.9,M.sofa,-2.55,.55,4.25);box(.18,.6,.9,M.sofa,-.05,.55,4.25);
+cylinder(.65,.65,.12,M.woodL,-1.3,.12,2.9,scene,20);cylinder(.12,.12,.18,M.green,-1.3,.27,2.9,scene,8);
+plant(-3.4,4.8,1.1);plant(2.1,4.8,.9);plant(8,4.8,1.1);plant(8,-5.8,.9);plant(-8,-5.8,.9);
+// Idea board on wall
+box(2.8,1.55,.12,M.woodL,4.95,2.0,-6.65);box(2.55,1.3,.04,mat('#e6e9d9'),4.95,2.0,-6.56);for(let i=0;i<4;i++)box(.38,.22,.05,[M.gold,mat('#9bc9bc'),mat('#d99d91'),mat('#8fb6d8')][i],4.2+i*.48,2.15+(i%2)*.3,-6.5);
+// desks with monitors
+function desk(x,z){box(1.75,.13,.9,M.wood,x,.94,z);for(let dx of [-.72,.72])for(let dz of [-.32,.32])box(.09,.88,.09,M.dark,x+dx,.45,z+dz);box(.82,.55,.08,M.dark,x,1.29,z-.25);box(.72,.42,.025,mat('#78b9bf'),x,1.3,z-.2);box(.5,.055,.35,M.white,x,1.12,z+.28);box(.18,.06,.13,M.dark,x,1.23,z+.28);cylinder(.07,.07,.13,M.white,x+.62,1.08,z+.2,scene,8)}
+const agents=[
+{id:'carlo',name:'Carlo',role:'AI Manager',emoji:'🧑🏻‍💼',status:'Bekerja',task:'Mengelola dan meninjau rencana tim',progress:80,color:'#477f88',pos:[-3.25,0,1.05],desk:[-3.25,0,1.05],phase:0},
+{id:'marketing',name:'Marketing AI',role:'Marketing Specialist',emoji:'👩🏻‍💻',status:'Berpikir',task:'Menyusun strategi konten',progress:60,color:'#c47c68',pos:[-.25,0,1.05],desk:[-.25,0,1.05],phase:1},
+{id:'research',name:'Research AI',role:'Research Analyst',emoji:'🧑🏻‍🔬',status:'Bekerja',task:'Menganalisis tren pasar',progress:75,color:'#7785b7',pos:[2.75,0,1.05],desk:[2.75,0,1.05],phase:2},
+{id:'developer',name:'Developer AI',role:'Software Developer',emoji:'👨🏻‍💻',status:'Istirahat',task:'Recharge energi sejenak',progress:100,color:'#719a79',pos:[5.75,0,1.05],desk:[5.75,0,1.05],phase:3}
+];
+const chars=[];
+function makeChar(a){const g=new THREE.Group();g.position.set(...a.pos);scene.add(g);const skin=mat('#e6b995'),shirt=mat(a.color),pants=mat('#354653'),hair=mat('#493b35');
+const torso=box(.48,.58,.3,shirt,0,1.08,0,g);const head=new THREE.Mesh(new THREE.SphereGeometry(.23,10,8),skin);head.position.y=1.58;head.castShadow=true;g.add(head);box(.43,.14,.31,hair,0,1.76,-.015,g);
+const arms=[];for(let s of [-1,1]){box(.17,.48,.18,pants,s*.14,.52,0,g);const arm=box(.14,.48,.14,skin,s*.31,1.1,-.08,g);arm.rotation.x=-.45;arms.push(arm);box(.16,.08,.12,M.white,s*.31,.84,-.1,g)}
+// eyes
+for(let s of [-1,1])box(.045,.045,.025,M.navy,s*.085,1.59,.205,g);
+g.userData={agent:a,arms,torso};return g}
+for(const a of agents){desk(...[a.desk[0],a.desk[2]]);chars.push(makeChar(a));chair(a.desk[0],a.desk[2]+1.0,Math.PI)}
+// extra small tables / corridor lights
+for(let x=-7;x<=7;x+=2.8){cylinder(.07,.07,.04,M.gold,x,.04,5.9,scene,8)}
+const ray=new THREE.Raycaster(),mouse=new THREE.Vector2();let selected=null;
+function choose(a){selected=a;document.querySelectorAll('.agent').forEach(el=>el.classList.toggle('selected',el.dataset.id===a.id));const d=document.querySelector('#detail');d.innerHTML=`<h3>${a.emoji} ${a.name}</h3><p>${a.role}</p><p><b>Status:</b> ${a.status}</p><p><b>Tugas:</b> ${a.task}</p><p><b>Progress:</b> ${a.progress}%</p><div class="actions"><button data-s="Bekerja">Bekerja</button><button data-s="Berpikir">Berpikir</button><button data-s="Melaporkan">Melaporkan</button><button data-s="Istirahat">Istirahat</button><button data-s="Limit">Simulasi limit</button></div>`;d.querySelectorAll('button').forEach(b=>b.onclick=()=>{a.status=b.dataset.s;log(a.name+' · Status berubah menjadi '+a.status);render();choose(a)})}
+function log(s){const e=document.querySelector('#events');const d=document.createElement('div');d.className='event';d.innerHTML='<i class="dot"></i>'+s;e.prepend(d);while(e.children.length>4)e.lastChild.remove()}
+function render(){const el=document.querySelector('#agents');el.innerHTML='';for(const a of agents){const d=document.createElement('div');d.className='agent'+(selected?.id===a.id?' selected':'');d.dataset.id=a.id;let cls=a.status==='Berpikir'?'thinking':a.status==='Istirahat'?'rest':a.status==='Limit'?'limit':a.status==='Melaporkan'?'report':'';d.innerHTML=`<div class="agenttop"><div class="avatar">${a.emoji}</div><div><div class="name">${a.name}</div><div class="role">${a.role}</div></div><span class="status ${cls}">${a.status}</span></div><div class="task">${a.task}</div><div class="bar"><i style="width:${a.progress}%"></i></div>`;d.onclick=()=>choose(a);el.appendChild(d)}document.querySelector('#working').textContent=agents.filter(a=>a.status==='Bekerja').length;document.querySelector('#thinking').textContent=agents.filter(a=>a.status==='Berpikir').length;document.querySelector('#idle').textContent=agents.filter(a=>a.status==='Istirahat').length}
+render();
+renderer.domElement.addEventListener('pointerdown',e=>{const r=renderer.domElement.getBoundingClientRect();mouse.x=((e.clientX-r.left)/r.width)*2-1;mouse.y=-((e.clientY-r.top)/r.height)*2+1;ray.setFromCamera(mouse,camera);const hits=ray.intersectObjects(chars,true);if(hits.length){let o=hits[0].object;while(o&&!o.userData.agent)o=o.parent;if(o?.userData.agent)choose(o.userData.agent)}});
+const clock=new THREE.Clock();function animate(){requestAnimationFrame(animate);const t=clock.getElapsedTime();chars.forEach((g,i)=>{const a=g.userData.agent;const work=a.status==='Bekerja'||a.status==='Melaporkan';const think=a.status==='Berpikir';const rest=a.status==='Istirahat'||a.status==='Limit';g.position.y=work?Math.abs(Math.sin(t*5+i))*.025:think?Math.sin(t*1.2+i)*.012:0;g.rotation.y=rest?Math.sin(t*.55+i)*.1:0;g.userData.torso.rotation.x=work?Math.sin(t*6+i)*.025:0;g.userData.arms.forEach((arm,j)=>{arm.rotation.x=work?-.45+Math.sin(t*8+i+j)*.12:think?-.25:rest?-.1:-.4})});bot.position.y=Math.sin(t*1.4)*.025;controls.update();renderer.render(scene,camera)}
+function resize(){const w=root.clientWidth,h=root.clientHeight;if(!w||!h)return;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h)}
+window.addEventListener('resize',resize);new ResizeObserver(resize).observe(root);resize();animate();
+</script>
+</body>
+</html>
