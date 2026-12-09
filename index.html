@@ -14,8 +14,8 @@
 </head>
 <body><div id="app"><main id="scene"><div class="topbar"><div class="brand"><strong>◈ AI VIRTUAL OFFICE</strong><small>LOW-POLY WORKSPACE · PROTOTYPE 01</small></div><div class="hint">Drag: putar kamera · Scroll: zoom · Klik karakter: detail</div></div></main><aside id="panel"><div class="eyebrow">WORKSPACE / HQ</div><div class="panelhead"><div><h1>Office Monitor</h1><div class="role">Pantau aktivitas tim AI</div></div><div class="live">● SIMULASI</div></div><div class="summary"><div class="stat"><b id="working">2</b><span>Bekerja</span></div><div class="stat"><b id="thinking">1</b><span>Berpikir</span></div><div class="stat"><b id="idle">1</b><span>Istirahat</span></div></div><div class="sectiontitle">AI EMPLOYEES <span class="tag">4 AGENTS</span></div><div id="agents"></div><div class="detail" id="detail"><h3>👋 Selamat datang di kantor</h3><p>Pilih karakter di kantor atau daftar karyawan untuk melihat detail aktivitasnya.</p></div><div class="foot">Prototype visual: status masih berupa data contoh. Integrasi Notion, AI lokal, dan status API akan ditambahkan pada tahap berikutnya.</div></aside></div>
 <script type="module">
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
-import { OrbitControls } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js';
+import * as THREE from 'https://esm.sh/three@0.160.0';
+import { OrbitControls } from 'https://esm.sh/three@0.160.0/examples/jsm/controls/OrbitControls.js';
 const root=document.querySelector('#scene');
 const scene=new THREE.Scene();scene.background=new THREE.Color('#c7dedd');scene.fog=new THREE.Fog('#c7dedd',18,38);
 const camera=new THREE.PerspectiveCamera(42,root.clientWidth/root.clientHeight,.1,100);camera.position.set(11,11,14);
